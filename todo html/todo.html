@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily To-Do List</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #dcd6cd;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .container {
+            width: 420px;
+            padding: 40px;
+            background-color: #e5dfd6;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            font-size: 36px;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            border: none;
+            background: transparent;
+            border-bottom: 1px solid #555;
+            font-family: 'Montserrat', sans-serif;
+            outline: none;
+        }
+
+        button {
+            padding: 8px;
+            background: #555;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        ul {
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            list-style: none;
+            margin-top: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .deleteBtn {
+            background: transparent;
+            color: #555;
+            border: none;
+            cursor: pointer;
+        }
+
+        .deleteBtn:hover {
+            color: red;
+        }
+
+        .date-text {
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>DAILY<br>TO-DO LIST</h1>
+
+    <div class="input-section">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        <input type="date" id="dateInput">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = [];
+
+function addTask() {
+    let taskText = document.getElementById("taskInput").value.trim();
+    let taskDate = document.getElementById("dateInput").value;
+
+    if (taskText === "") {
+        alert("Please enter a task");
+        return;
+    }
+
+    let task = {
+        text: taskText,
+        date: taskDate,
+        notified: false
+    };
+
+    tasks.push(task);
+    displayTasks();
+
+    document.getElementById("taskInput").value = "";
+    document.getElementById("dateInput").value = "";
+}
+
+function displayTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        let li = document.createElement("li");
+
+        let leftDiv = document.createElement("div");
+        leftDiv.className = "left";
+
+        let span = document.createElement("span");
+        span.textContent = task.text;
+
+        let dateText = document.createElement("span");
+        dateText.className = "date-text";
+        if (task.date) {
+            dateText.textContent = "Reminder: " + task.date;
+        }
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.onchange = function() {
+            span.classList.toggle("completed");
+        };
+
+        leftDiv.appendChild(checkbox);
+        leftDiv.appendChild(span);
+        leftDiv.appendChild(dateText);
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "deleteBtn";
+        deleteBtn.onclick = function() {
+            tasks.splice(index, 1);
+            displayTasks();
+        };
+
+        li.appendChild(leftDiv);
+        li.appendChild(deleteBtn);
+
+        list.appendChild(li);
+    });
+}
+
+function checkReminders() {
+    let today = new Date().toISOString().split("T")[0];
+
+    tasks.forEach(task => {
+        if (task.date === today && !task.notified) {
+            alert("Reminder: " + task.text);
+            task.notified = true;
+        }
+    });
+}
+
+// Check every 10 seconds
+setInterval(checkReminders, 10000);
+</script>
+
+</body>
+</html>
