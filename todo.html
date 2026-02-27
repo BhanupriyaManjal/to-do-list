@@ -3,12 +3,12 @@
 <head>
     <title>Daily To-Do List</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
 
     <style>
         body {
             margin: 0;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -17,7 +17,7 @@
         }
 
         .container {
-            width: 420px;
+            width: 480px;
             padding: 40px;
             background-color: #e5dfd6;
         }
@@ -32,9 +32,8 @@
 
         .input-section {
             display: flex;
-            flex-direction: column;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         input {
@@ -42,12 +41,16 @@
             border: none;
             background: transparent;
             border-bottom: 1px solid #555;
-            font-family: 'Montserrat', sans-serif;
             outline: none;
+            font-family: 'Montserrat', sans-serif;
         }
 
+        input[type="text"] { flex: 2; }
+        input[type="date"] { flex: 1; }
+        input[type="time"] { flex: 1; }
+
         button {
-            padding: 8px;
+            padding: 8px 12px;
             background: #555;
             color: white;
             border: none;
@@ -61,17 +64,28 @@
 
         li {
             list-style: none;
-            margin-top: 15px;
-            padding-bottom: 8px;
             border-bottom: 1px solid #555;
+            padding: 12px 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .left {
+        .task-left {
             display: flex;
             flex-direction: column;
+        }
+
+        .task-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-date {
+            font-size: 12px;
+            color: #666;
+            margin-left: 28px;
         }
 
         .completed {
@@ -81,18 +95,14 @@
 
         .deleteBtn {
             background: transparent;
-            color: #555;
             border: none;
             cursor: pointer;
+            font-size: 14px;
+            color: #555;
         }
 
         .deleteBtn:hover {
             color: red;
-        }
-
-        .date-text {
-            font-size: 12px;
-            color: #777;
         }
     </style>
 </head>
@@ -104,7 +114,8 @@
     <div class="input-section">
         <input type="text" id="taskInput" placeholder="Enter task">
         <input type="date" id="dateInput">
-        <button onclick="addTask()">Add Task</button>
+        <input type="time" id="timeInput">
+        <button onclick="addTask()">Add</button>
     </div>
 
     <ul id="taskList"></ul>
@@ -114,25 +125,27 @@
 let tasks = [];
 
 function addTask() {
-    let taskText = document.getElementById("taskInput").value.trim();
-    let taskDate = document.getElementById("dateInput").value;
+    let text = document.getElementById("taskInput").value.trim();
+    let date = document.getElementById("dateInput").value;
+    let time = document.getElementById("timeInput").value;
 
-    if (taskText === "") {
+    if (text === "") {
         alert("Please enter a task");
         return;
     }
 
-    let task = {
-        text: taskText,
-        date: taskDate,
+    tasks.push({
+        text: text,
+        date: date,
+        time: time,
         notified: false
-    };
+    });
 
-    tasks.push(task);
     displayTasks();
 
     document.getElementById("taskInput").value = "";
     document.getElementById("dateInput").value = "";
+    document.getElementById("timeInput").value = "";
 }
 
 function displayTasks() {
@@ -140,29 +153,45 @@ function displayTasks() {
     list.innerHTML = "";
 
     tasks.forEach((task, index) => {
+
         let li = document.createElement("li");
 
         let leftDiv = document.createElement("div");
-        leftDiv.className = "left";
+        leftDiv.className = "task-left";
+
+        let mainRow = document.createElement("div");
+        mainRow.className = "task-main";
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
 
         let span = document.createElement("span");
         span.textContent = task.text;
 
-        let dateText = document.createElement("span");
-        dateText.className = "date-text";
-        if (task.date) {
-            dateText.textContent = "Reminder: " + task.date;
-        }
-
-        let checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
         checkbox.onchange = function() {
             span.classList.toggle("completed");
         };
 
-        leftDiv.appendChild(checkbox);
-        leftDiv.appendChild(span);
-        leftDiv.appendChild(dateText);
+        mainRow.appendChild(checkbox);
+        mainRow.appendChild(span);
+
+        leftDiv.appendChild(mainRow);
+
+        // Show date/time only if added
+        if (task.date !== "" || task.time !== "") {
+            let dateTime = document.createElement("div");
+            dateTime.className = "task-date";
+
+            if (task.date && task.time) {
+                dateTime.textContent = "Reminder: " + task.date + " at " + task.time;
+            } else if (task.date) {
+                dateTime.textContent = "Reminder on: " + task.date;
+            } else if (task.time) {
+                dateTime.textContent = "Reminder at: " + task.time;
+            }
+
+            leftDiv.appendChild(dateTime);
+        }
 
         let deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
@@ -180,18 +209,22 @@ function displayTasks() {
 }
 
 function checkReminders() {
-    let today = new Date().toISOString().split("T")[0];
+    let now = new Date();
+    let currentDate = now.toISOString().split("T")[0];
+    let currentTime = now.toTimeString().slice(0,5);
 
     tasks.forEach(task => {
-        if (task.date === today && !task.notified) {
+        if (!task.notified &&
+            task.date === currentDate &&
+            task.time === currentTime) {
+
             alert("Reminder: " + task.text);
             task.notified = true;
         }
     });
 }
 
-// Check every 10 seconds
-setInterval(checkReminders, 10000);
+setInterval(checkReminders, 30000);
 </script>
 
 </body>
